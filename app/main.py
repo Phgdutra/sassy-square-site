@@ -30,13 +30,17 @@ class ClientManagerApp:
         colors: Dict[str, str] = {
             "bg": "#f4efed",
             "card": "#ffffff",
-            "header": "#19062C",
-            "accent": "#ff6b6b",
-            "accent_active": "#ff491f",
-            "text": "#2d303b",
-            "muted": "#685e68",
-            "highlight": "#ffe14d",
-            "input": "#f9f4f1",
+            "header": "#200735",
+            "on_header": "#ffffff",
+            "accent": "#ff5a7a",
+            "accent_active": "#ff3c61",
+            "on_accent": "#ffffff",
+            "text": "#2d203b",
+            "muted": "#7b6d89",
+            "highlight": "#ffd965",
+            "highlight_text": "#200735",
+            "input": "#f9f2ef",
+            "tagline": "#f0e8ff",
         }
 
         self.root.configure(bg=colors["bg"])
@@ -61,7 +65,7 @@ class ClientManagerApp:
         style.configure(
             "Accent.TButton",
             background=colors["accent"],
-            foreground="#ffffff",
+            foreground=colors["on_accent"],
             padding=(12, 8),
             borderwidth=0,
             focusthickness=3,
@@ -77,7 +81,7 @@ class ClientManagerApp:
         style.configure(
             "Secondary.TButton",
             background=colors["header"],
-            foreground="#ffffff",
+            foreground=colors["on_header"],
             padding=(12, 8),
             borderwidth=0,
             focusthickness=3,
@@ -119,7 +123,7 @@ class ClientManagerApp:
             header,
             text="Sassy Square Studio",
             font=("Segoe UI", 20, "bold"),
-            fg="#ffffff",
+            fg=self.colors["on_header"],
             bg=self.colors["header"],
         ).pack(side=tk.LEFT, padx=(24, 12), pady=18)
 
@@ -127,7 +131,7 @@ class ClientManagerApp:
             header,
             text="marketing com atitude",
             font=("Segoe UI", 11, "bold"),
-            fg=self.colors["header"],
+            fg=self.colors["highlight_text"],
             bg=self.colors["highlight"],
             padx=16,
             pady=8,
@@ -138,7 +142,7 @@ class ClientManagerApp:
             header,
             text="Gerencie clientes, custos e propostas em um só lugar.",
             font=("Segoe UI", 11),
-            fg="#f4efed",
+            fg=self.colors["tagline"],
             bg=self.colors["header"],
         ).pack(side=tk.RIGHT, padx=(12, 24))
 
@@ -157,7 +161,7 @@ class ClientManagerApp:
             bg=self.colors["input"],
             fg=self.colors["text"],
             selectbackground=self.colors["accent"],
-            selectforeground="#ffffff",
+            selectforeground=self.colors["on_accent"],
             highlightthickness=0,
             bd=0,
             activestyle="none",
@@ -220,7 +224,7 @@ class ClientManagerApp:
             bg=self.colors["input"],
             fg=self.colors["text"],
             selectbackground=self.colors["accent"],
-            selectforeground="#ffffff",
+            selectforeground=self.colors["on_accent"],
             highlightthickness=0,
             bd=0,
             activestyle="none",
