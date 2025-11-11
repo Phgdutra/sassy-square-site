@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import tkinter as tk
 from tkinter import messagebox, ttk
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from .data_store import ClientRecord, DataStore, ServiceRecord, get_store
 
@@ -19,77 +19,230 @@ class ClientManagerApp:
         self.selected_client: Optional[ClientRecord] = None
         self.selected_service: Optional[ServiceRecord] = None
 
+        self.colors = self._configure_theme()
         self._build_ui()
         self._refresh_client_list()
 
     # ------------------------------------------------------------------
     # UI construction
     # ------------------------------------------------------------------
+    def _configure_theme(self) -> Dict[str, str]:
+        colors: Dict[str, str] = {
+            "bg": "#f4efed",
+            "card": "#ffffff",
+            "header": "#19062C",
+            "accent": "#ff6b6b",
+            "accent_active": "#ff491f",
+            "text": "#2d303b",
+            "muted": "#685e68",
+            "highlight": "#ffe14d",
+            "input": "#f9f4f1",
+        }
+
+        self.root.configure(bg=colors["bg"])
+        self.root.option_add("*Font", "Segoe UI 10")
+
+        style = ttk.Style(self.root)
+        if "vista" in style.theme_names():
+            style.theme_use("vista")
+        elif "clam" in style.theme_names():
+            style.theme_use("clam")
+        else:
+            style.theme_use(style.theme_names()[0])
+
+        style.configure("Main.TFrame", background=colors["bg"])
+        style.configure("Card.TFrame", background=colors["card"], borderwidth=0, relief=tk.FLAT)
+        style.configure("TLabel", background=colors["card"], foreground=colors["text"], font=("Segoe UI", 10))
+        style.configure("CardHeading.TLabel", background=colors["card"], foreground=colors["header"], font=("Segoe UI", 12, "bold"))
+        style.configure("Muted.TLabel", background=colors["card"], foreground=colors["muted"], font=("Segoe UI", 10))
+        style.configure("Body.TLabel", background=colors["card"], foreground=colors["text"], font=("Segoe UI", 10))
+        style.configure("Price.TLabel", background=colors["card"], foreground=colors["accent"], font=("Segoe UI", 16, "bold"))
+
+        style.configure(
+            "Accent.TButton",
+            background=colors["accent"],
+            foreground="#ffffff",
+            padding=(12, 8),
+            borderwidth=0,
+            focusthickness=3,
+            focuscolor=colors["accent"],
+            font=("Segoe UI", 10, "bold"),
+        )
+        style.map(
+            "Accent.TButton",
+            background=[("pressed", colors["header"]), ("active", colors["accent_active"]), ("!disabled", colors["accent"])],
+            foreground=[("disabled", colors["muted"])],
+        )
+
+        style.configure(
+            "Secondary.TButton",
+            background=colors["header"],
+            foreground="#ffffff",
+            padding=(12, 8),
+            borderwidth=0,
+            focusthickness=3,
+            focuscolor=colors["header"],
+            font=("Segoe UI", 10, "bold"),
+        )
+        style.map(
+            "Secondary.TButton",
+            background=[("pressed", colors["accent_active"]), ("active", colors["accent"])],
+            foreground=[("disabled", colors["muted"])],
+        )
+
+        style.configure(
+            "TEntry",
+            fieldbackground=colors["input"],
+            insertcolor=colors["accent"],
+            foreground=colors["text"],
+            padding=6,
+        )
+        style.map(
+            "TEntry",
+            fieldbackground=[("disabled", colors["bg"])],
+        )
+
+        return colors
+
     def _build_ui(self) -> None:
-        self.root.geometry("1000x620")
+        self.root.geometry("1000x640")
         self.root.minsize(960, 600)
 
-        main_frame = ttk.Frame(self.root, padding=16)
+        main_frame = ttk.Frame(self.root, padding=(24, 18, 24, 24), style="Main.TFrame")
         main_frame.pack(fill=tk.BOTH, expand=True)
 
-        # Clients list panel -------------------------------------------------
-        client_panel = ttk.Frame(main_frame)
-        client_panel.pack(side=tk.LEFT, fill=tk.Y)
+        header = tk.Frame(main_frame, bg=self.colors["header"], height=80, bd=0, highlightthickness=0)
+        header.pack(fill=tk.X, side=tk.TOP, pady=(0, 24))
+        header.pack_propagate(False)
 
-        ttk.Label(client_panel, text="Clientes", font=("Segoe UI", 12, "bold")).pack(anchor=tk.W)
-        self.client_list = tk.Listbox(client_panel, height=20, width=30)
-        self.client_list.pack(fill=tk.Y, expand=True, pady=(8, 8))
+        tk.Label(
+            header,
+            text="Sassy Square Studio",
+            font=("Segoe UI", 20, "bold"),
+            fg="#ffffff",
+            bg=self.colors["header"],
+        ).pack(side=tk.LEFT, padx=(24, 12), pady=18)
+
+        highlight = tk.Label(
+            header,
+            text="marketing com atitude",
+            font=("Segoe UI", 11, "bold"),
+            fg=self.colors["header"],
+            bg=self.colors["highlight"],
+            padx=16,
+            pady=8,
+        )
+        highlight.pack(side=tk.LEFT, pady=18)
+
+        tk.Label(
+            header,
+            text="Gerencie clientes, custos e propostas em um só lugar.",
+            font=("Segoe UI", 11),
+            fg="#f4efed",
+            bg=self.colors["header"],
+        ).pack(side=tk.RIGHT, padx=(12, 24))
+
+        content = ttk.Frame(main_frame, style="Main.TFrame")
+        content.pack(fill=tk.BOTH, expand=True)
+
+        # Clients list panel -------------------------------------------------
+        client_panel = ttk.Frame(content, style="Card.TFrame", padding=18)
+        client_panel.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 20))
+
+        ttk.Label(client_panel, text="Clientes", style="CardHeading.TLabel").pack(anchor=tk.W)
+        self.client_list = tk.Listbox(
+            client_panel,
+            height=20,
+            width=30,
+            bg=self.colors["input"],
+            fg=self.colors["text"],
+            selectbackground=self.colors["accent"],
+            selectforeground="#ffffff",
+            highlightthickness=0,
+            bd=0,
+            activestyle="none",
+        )
+        self.client_list.pack(fill=tk.Y, expand=True, pady=(12, 12))
+        self.client_list.configure(font=("Segoe UI", 10))
         self.client_list.bind("<<ListboxSelect>>", self._on_client_select)
 
-        client_btn_frame = ttk.Frame(client_panel)
-        client_btn_frame.pack(fill=tk.X, pady=(0, 16))
-        ttk.Button(client_btn_frame, text="Novo", command=self._new_client).pack(fill=tk.X, pady=2)
-        ttk.Button(client_btn_frame, text="Salvar", command=self._save_client).pack(fill=tk.X, pady=2)
-        ttk.Button(client_btn_frame, text="Remover", command=self._delete_client).pack(fill=tk.X, pady=2)
+        client_btn_frame = ttk.Frame(client_panel, style="Card.TFrame")
+        client_btn_frame.pack(fill=tk.X, pady=(0, 8))
+        ttk.Button(client_btn_frame, text="Novo", style="Secondary.TButton", command=self._new_client).pack(
+            fill=tk.X, pady=4
+        )
+        ttk.Button(client_btn_frame, text="Salvar", style="Accent.TButton", command=self._save_client).pack(
+            fill=tk.X, pady=4
+        )
+        ttk.Button(client_btn_frame, text="Remover", style="Accent.TButton", command=self._delete_client).pack(
+            fill=tk.X, pady=4
+        )
 
         # Client details -----------------------------------------------------
-        detail_panel = ttk.Frame(main_frame, padding=(16, 0))
+        detail_panel = ttk.Frame(content, style="Main.TFrame", padding=(24, 0, 0, 0))
         detail_panel.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
-        client_group = ttk.LabelFrame(detail_panel, text="Dados do Cliente", padding=12)
+        client_group = ttk.Frame(detail_panel, style="Card.TFrame", padding=18)
         client_group.pack(fill=tk.X)
+
+        ttk.Label(client_group, text="Dados do Cliente", style="CardHeading.TLabel").grid(
+            row=0, column=0, columnspan=2, sticky=tk.W, pady=(0, 8)
+        )
 
         self.client_name_var = tk.StringVar()
         self.client_contact_var = tk.StringVar()
         self.client_notes = tk.Text(client_group, height=3, width=40)
 
-        ttk.Label(client_group, text="Nome").grid(row=0, column=0, sticky=tk.W, pady=4)
-        ttk.Entry(client_group, textvariable=self.client_name_var).grid(row=0, column=1, sticky=tk.EW, pady=4)
+        ttk.Label(client_group, text="Nome").grid(row=1, column=0, sticky=tk.W, pady=4)
+        ttk.Entry(client_group, textvariable=self.client_name_var).grid(row=1, column=1, sticky=tk.EW, pady=4)
 
-        ttk.Label(client_group, text="Contato").grid(row=1, column=0, sticky=tk.W, pady=4)
-        ttk.Entry(client_group, textvariable=self.client_contact_var).grid(row=1, column=1, sticky=tk.EW, pady=4)
+        ttk.Label(client_group, text="Contato").grid(row=2, column=0, sticky=tk.W, pady=4)
+        ttk.Entry(client_group, textvariable=self.client_contact_var).grid(row=2, column=1, sticky=tk.EW, pady=4)
 
-        ttk.Label(client_group, text="Notas").grid(row=2, column=0, sticky=tk.NW, pady=4)
-        self.client_notes.grid(row=2, column=1, sticky=tk.EW, pady=4)
+        ttk.Label(client_group, text="Notas").grid(row=3, column=0, sticky=tk.NW, pady=4)
+        self.client_notes.grid(row=3, column=1, sticky=tk.EW, pady=4)
 
         client_group.columnconfigure(1, weight=1)
 
         # Services -----------------------------------------------------------
-        service_group = ttk.LabelFrame(detail_panel, text="Serviços", padding=12)
-        service_group.pack(fill=tk.BOTH, expand=True, pady=(16, 0))
+        service_group = ttk.Frame(detail_panel, style="Card.TFrame", padding=18)
+        service_group.pack(fill=tk.BOTH, expand=True, pady=(24, 0))
+        service_group.columnconfigure(1, weight=1)
+        service_group.rowconfigure(0, weight=1)
 
-        service_list_panel = ttk.Frame(service_group)
-        service_list_panel.grid(row=0, column=0, sticky=tk.NS)
+        service_list_panel = ttk.Frame(service_group, style="Card.TFrame")
+        service_list_panel.grid(row=0, column=0, sticky=tk.NS, padx=(0, 16))
 
         ttk.Label(service_list_panel, text="Serviços do cliente").pack(anchor=tk.W)
-        self.service_list = tk.Listbox(service_list_panel, height=12)
-        self.service_list.pack(fill=tk.BOTH, expand=True, pady=(8, 8))
+        self.service_list = tk.Listbox(
+            service_list_panel,
+            height=12,
+            bg=self.colors["input"],
+            fg=self.colors["text"],
+            selectbackground=self.colors["accent"],
+            selectforeground="#ffffff",
+            highlightthickness=0,
+            bd=0,
+            activestyle="none",
+        )
+        self.service_list.pack(fill=tk.BOTH, expand=True, pady=(12, 12))
+        self.service_list.configure(font=("Segoe UI", 10))
         self.service_list.bind("<<ListboxSelect>>", self._on_service_select)
 
-        service_btn_frame = ttk.Frame(service_list_panel)
+        service_btn_frame = ttk.Frame(service_list_panel, style="Card.TFrame")
         service_btn_frame.pack(fill=tk.X)
-        ttk.Button(service_btn_frame, text="Novo", command=self._new_service).pack(fill=tk.X, pady=2)
-        ttk.Button(service_btn_frame, text="Salvar", command=self._save_service).pack(fill=tk.X, pady=2)
-        ttk.Button(service_btn_frame, text="Remover", command=self._delete_service).pack(fill=tk.X, pady=2)
+        ttk.Button(service_btn_frame, text="Novo", style="Secondary.TButton", command=self._new_service).pack(
+            fill=tk.X, pady=4
+        )
+        ttk.Button(service_btn_frame, text="Salvar", style="Accent.TButton", command=self._save_service).pack(
+            fill=tk.X, pady=4
+        )
+        ttk.Button(service_btn_frame, text="Remover", style="Accent.TButton", command=self._delete_service).pack(
+            fill=tk.X, pady=4
+        )
 
-        service_form = ttk.Frame(service_group, padding=(16, 0))
+        service_form = ttk.Frame(service_group, padding=(8, 0), style="Card.TFrame")
         service_form.grid(row=0, column=1, sticky=tk.NSEW)
-        service_group.columnconfigure(1, weight=1)
 
         self.service_name_var = tk.StringVar()
         self.service_hours_var = tk.StringVar()
@@ -131,18 +284,43 @@ class ClientManagerApp:
         self.service_notes.grid(row=row, column=1, sticky=tk.EW, pady=4)
 
         row += 1
-        ttk.Label(service_form, text="Preço sugerido").grid(row=row, column=0, sticky=tk.W, pady=4)
-        ttk.Label(service_form, textvariable=self.price_var, font=("Segoe UI", 12, "bold"), foreground="#007b55").grid(
+        ttk.Label(service_form, text="Preço sugerido", style="Muted.TLabel").grid(
+            row=row, column=0, sticky=tk.W, pady=(12, 4)
+        )
+        ttk.Label(service_form, textvariable=self.price_var, style="Price.TLabel").grid(
             row=row, column=1, sticky=tk.W
         )
 
         row += 1
-        ttk.Label(service_form, text="Resumo de custos").grid(row=row, column=0, sticky=tk.W, pady=4)
-        ttk.Label(service_form, textvariable=self.cost_breakdown_var, wraplength=420, justify=tk.LEFT).grid(
-            row=row, column=1, sticky=tk.W
+        ttk.Label(service_form, text="Resumo de custos", style="Muted.TLabel").grid(
+            row=row, column=0, sticky=tk.W, pady=4
         )
+        ttk.Label(
+            service_form,
+            textvariable=self.cost_breakdown_var,
+            wraplength=420,
+            justify=tk.LEFT,
+            style="Body.TLabel",
+        ).grid(row=row, column=1, sticky=tk.W)
 
         service_form.columnconfigure(1, weight=1)
+
+        self.client_notes.configure(
+            bg=self.colors["input"],
+            fg=self.colors["text"],
+            insertbackground=self.colors["accent"],
+            highlightthickness=0,
+            bd=0,
+            wrap=tk.WORD,
+        )
+        self.service_notes.configure(
+            bg=self.colors["input"],
+            fg=self.colors["text"],
+            insertbackground=self.colors["accent"],
+            highlightthickness=0,
+            bd=0,
+            wrap=tk.WORD,
+        )
 
     # ------------------------------------------------------------------
     # Client handling
@@ -362,12 +540,6 @@ class ClientManagerApp:
 
 def run_app() -> None:
     root = tk.Tk()
-    style = ttk.Style(root)
-    if "vista" in style.theme_names():
-        style.theme_use("vista")
-    elif "clam" in style.theme_names():
-        style.theme_use("clam")
-
     ClientManagerApp(root)
     root.mainloop()
 

@@ -12,6 +12,7 @@ Este repositório agora inclui um aplicativo desktop simples desenvolvido em Pyt
 - Registro de múltiplos serviços por cliente.
 - Formulário para cálculo do valor sugerido de cada serviço considerando horas trabalhadas, valor da hora, custos de equipamentos, outros custos e percentual de markup.
 - Resumo automático do custo base e do valor sugerido para facilitar a precificação.
+- Interface com visual inspirado nas cores vibrantes do site da Sassy Square para uma experiência consistente com a marca.
 - Armazenamento dos dados em um arquivo JSON localizado em `~/.sassy_square/clients.json`.
 
 ### Pré-requisitos
